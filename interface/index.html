@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resource Allocation System | 0/1 Knapsack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Mobile Header -->
+        <header class="mobile-header">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i data-lucide="boxes"></i>
+                </div>
+                <span class="brand-name">AllocSystem</span>
+            </div>
+            <button id="mobileMenuBtn" class="icon-btn" aria-label="Toggle navigation">
+                <i data-lucide="menu"></i>
+            </button>
+        </header>
+
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <div class="brand">
+                    <div class="brand-icon">
+                        <i data-lucide="boxes"></i>
+                    </div>
+                    <div>
+                        <span class="brand-name">AllocSystem</span>
+                        <span class="brand-sub">0/1 Knapsack Engine</span>
+                    </div>
+                </div>
+                <button id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Close navigation">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Main Navigation">
+                <a href="#dashboard" class="nav-link active" data-section="dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#resources" class="nav-link" data-section="resources">
+                    <i data-lucide="layers"></i>
+                    <span>Resource Management</span>
+                </a>
+                <a href="#results" class="nav-link" data-section="results">
+                    <i data-lucide="pie-chart"></i>
+                    <span>Optimization Results</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="algo-badge">
+                    <i data-lucide="cpu"></i>
+                    <div>
+                        <span class="algo-title">DP Solver Active</span>
+                        <span class="algo-desc">O(n &times; W) Exact Algorithm</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Sidebar Backdrop for Mobile -->
+        <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Action Bar -->
+            <div class="top-bar">
+                <div>
+                    <h1 class="page-title">Resource Allocation System</h1>
+                    <p class="page-subtitle">Optimize resource selection using 0/1 Knapsack Dynamic Programming</p>
+                </div>
+                <div class="top-actions">
+                    <button id="resetOptimizationBtn" class="btn btn-secondary" type="button">
+                        <i data-lucide="rotate-ccw"></i>
+                        <span>Reset Optimization</span>
+                    </button>
+                    <button id="calculateBtn" class="btn btn-primary" type="button">
+                        <i data-lucide="play"></i>
+                        <span>Calculate Optimal Allocation</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Section 1: Dashboard -->
+            <section id="dashboard" class="section">
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-label">Total Available Capacity</span>
+                            <div class="kpi-icon"><i data-lucide="gauge"></i></div>
+                        </div>
+                        <div class="kpi-value" id="kpiCapacity">0</div>
+                        <div class="kpi-meta">Configured weight limit</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-label">Total Number of Resources</span>
+                            <div class="kpi-icon"><i data-lucide="package"></i></div>
+                        </div>
+                        <div class="kpi-value" id="kpiResourceCount">0</div>
+                        <div class="kpi-meta">Available items in pool</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-label">Maximum Achievable Value</span>
+                            <div class="kpi-icon"><i data-lucide="trending-up"></i></div>
+                        </div>
+                        <div class="kpi-value" id="kpiMaxValue">0</div>
+                        <div class="kpi-meta" id="kpiMaxValueMeta">Run optimization to compute</div>
+                    </div>
+
+                    <div class="kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-label">Capacity Utilization</span>
+                            <div class="kpi-icon"><i data-lucide="percent"></i></div>
+                        </div>
+                        <div class="kpi-value" id="kpiUtilization">0.00%</div>
+                        <div class="kpi-meta" id="kpiUtilizationMeta">0 of 0 units used</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 2: Resource Management & Capacity Configuration -->
+            <section id="resources" class="section">
+                <div class="section-grid">
+                    <!-- Left Column: Capacity + Add/Edit Resource Form -->
+                    <div class="forms-column">
+                        <!-- Capacity Configuration -->
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title-group">
+                                    <i data-lucide="sliders-horizontal" class="card-icon"></i>
+                                    <h2 class="card-title">Capacity Configuration</h2>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label for="capacityInput" class="form-label">Available Capacity (Weight Limit)</label>
+                                    <div class="input-with-action">
+                                        <input
+                                            type="number"
+                                            id="capacityInput"
+                                            class="form-input"
+                                            min="0"
+                                            step="1"
+                                            placeholder="e.g., 10"
+                                            value="7"
+                                        >
+                                    </div>
+                                    <span class="form-hint">Enter a non-negative whole number.</span>
+                                    <span id="capacityError" class="form-error" role="alert"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Add / Edit Resource Form -->
+                        <div class="card">
+                            <div class="card-header">
+                                <div class="card-title-group">
+                                    <i data-lucide="plus-circle" class="card-icon" id="formModeIcon"></i>
+                                    <h2 class="card-title" id="formTitle">Add Resource</h2>
+                                </div>
+                                <button id="cancelEditBtn" class="btn btn-ghost btn-sm hidden" type="button">
+                                    Cancel Edit
+                                </button>
+                            </div>
+                            <div class="card-body">
+                                <form id="resourceForm" novalidate>
+                                    <input type="hidden" id="editIndexInput" value="-1">
+                                    <div class="form-group">
+                                        <label for="resourceName" class="form-label">Resource Name</label>
+                                        <input
+                                            type="text"
+                                            id="resourceName"
+                                            class="form-input"
+                                            placeholder="e.g., Laptop"
+                                            maxlength="60"
+                                            required
+                                        >
+                                        <span id="nameError" class="form-error" role="alert"></span>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="resourceWeight" class="form-label">Weight / Cost</label>
+                                            <input
+                                                type="number"
+                                                id="resourceWeight"
+                                                class="form-input"
+                                                min="0"
+                                                step="1"
+                                                placeholder="e.g., 3"
+                                                required
+                                            >
+                                            <span id="weightError" class="form-error" role="alert"></span>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label for="resourceValue" class="form-label">Value / Benefit</label>
+                                            <input
+                                                type="number"
+                                                id="resourceValue"
+                                                class="form-input"
+                                                min="0"
+                                                step="1"
+                                                placeholder="e.g., 40"
+                                                required
+                                            >
+                                            <span id="valueError" class="form-error" role="alert"></span>
+                                        </div>
+                                    </div>
+
+                                    <button type="submit" id="submitResourceBtn" class="btn btn-primary btn-full">
+                                        <i data-lucide="plus"></i>
+                                        <span>Add Resource</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Resource Table -->
+                    <div class="card table-card">
+                        <div class="card-header">
+                            <div class="card-title-group">
+                                <i data-lucide="table" class="card-icon"></i>
+                                <h2 class="card-title">Resource Pool</h2>
+                                <span class="badge" id="resourcePoolBadge">0 items</span>
+                            </div>
+                            <button id="clearAllBtn" class="btn btn-danger-outline btn-sm" type="button" disabled>
+                                <i data-lucide="trash-2"></i>
+                                <span>Clear All</span>
+                            </button>
+                        </div>
+                        <div class="card-body no-padding">
+                            <div class="table-responsive">
+                                <table class="data-table" id="resourceTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Resource Name</th>
+                                            <th>Weight</th>
+                                            <th>Value</th>
+                                            <th class="text-right">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="resourceTableBody">
+                                        <!-- Rows rendered dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div id="resourceEmptyState" class="empty-state">
+                                <div class="empty-icon">
+                                    <i data-lucide="inbox"></i>
+                                </div>
+                                <h3>No resources added yet</h3>
+                                <p>Add resources using the form on the left to build your allocation pool.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 3: Optimization Results -->
+            <section id="results" class="section">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <i data-lucide="bar-chart-3" class="card-icon"></i>
+                            <h2 class="card-title">Optimization Results</h2>
+                        </div>
+                        <span class="status-pill" id="optimizationStatusPill">Not Run</span>
+                    </div>
+                    <div class="card-body">
+                        <!-- Results Summary Metrics -->
+                        <div class="results-summary-grid">
+                            <div class="summary-item">
+                                <span class="summary-label">Maximum Achievable Value</span>
+                                <span class="summary-value" id="resMaxValue">0</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Total Used Capacity</span>
+                                <span class="summary-value" id="resUsedCapacity">0</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Remaining Capacity</span>
+                                <span class="summary-value" id="resRemainingCapacity">0</span>
+                            </div>
+                            <div class="summary-item">
+                                <span class="summary-label">Capacity Utilization</span>
+                                <span class="summary-value" id="resUtilization">0.00%</span>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="progress-container">
+                            <div class="progress-header">
+                                <span class="progress-label">Capacity Utilization</span>
+                                <span class="progress-percent" id="progressBarText">0.00%</span>
+                            </div>
+                            <div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="progressBarTrack">
+                                <div class="progress-fill" id="progressBarFill" style="width: 0%;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Visual Capacity Allocation Diagram -->
+                        <div class="diagram-card">
+                            <div class="diagram-header">
+                                <div>
+                                    <h3 class="diagram-title">Knapsack Packing Diagram</h3>
+                                    <p class="diagram-subtitle">Visual breakdown of how selected resources fill your available capacity</p>
+                                </div>
+                                <span class="badge badge-blue" id="diagramCapacityBadge">0 / 0 used</span>
+                            </div>
+                            <div id="packingDiagram" class="packing-diagram">
+                                <div class="packing-empty">Run optimization to see the capacity packing diagram.</div>
+                            </div>
+                            <div id="packingLegend" class="packing-legend"></div>
+                        </div>
+
+                        <!-- Dynamic Programming Table Diagram -->
+                        <div class="diagram-card">
+                            <div class="diagram-header">
+                                <div>
+                                    <h3 class="diagram-title">Dynamic Programming Table (dp[i][w])</h3>
+                                    <p class="diagram-subtitle">Highlighted cells show the optimal decision path reconstructed from the DP table</p>
+                                </div>
+                                <span class="badge" id="dpTableBadge">dp[n][W]</span>
+                            </div>
+                            <div id="dpTableContainer" class="dp-table-container">
+                                <div class="packing-empty">Run optimization to inspect the DP decision table.</div>
+                            </div>
+                        </div>
+
+                        <!-- Selected & Unselected Tables -->
+                        <div class="results-tables-grid">
+                            <!-- Selected Resources -->
+                            <div class="sub-card">
+                                <div class="sub-card-header">
+                                    <h3 class="sub-card-title">
+                                        <span class="dot dot-blue"></span>
+                                        Selected Resources
+                                    </h3>
+                                    <span class="badge badge-blue" id="selectedCountBadge">0</span>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Resource Name</th>
+                                                <th>Weight</th>
+                                                <th>Value</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="selectedTableBody"></tbody>
+                                    </table>
+                                </div>
+                                <div id="selectedEmptyState" class="empty-state compact">
+                                    <p>No resources selected. Run optimization to view results.</p>
+                                </div>
+                            </div>
+
+                            <!-- Unselected Resources -->
+                            <div class="sub-card">
+                                <div class="sub-card-header">
+                                    <h3 class="sub-card-title">
+                                        <span class="dot dot-gray"></span>
+                                        Unselected Resources
+                                    </h3>
+                                    <span class="badge" id="unselectedCountBadge">0</span>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Resource Name</th>
+                                                <th>Weight</th>
+                                                <th>Value</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="unselectedTableBody"></tbody>
+                                    </table>
+                                </div>
+                                <div id="unselectedEmptyState" class="empty-state compact">
+                                    <p>No unselected resources to display.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-icon-danger">
+                    <i data-lucide="alert-triangle"></i>
+                </div>
+                <h3 id="modalTitle" class="modal-title">Clear All Resources?</h3>
+            </div>
+            <p class="modal-text">This will permanently remove all resources from your pool and reset any optimization results. This action cannot be undone.</p>
+            <div class="modal-actions">
+                <button id="cancelModalBtn" class="btn btn-secondary" type="button">Cancel</button>
+                <button id="confirmClearBtn" class="btn btn-danger" type="button">Yes, Clear All</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
