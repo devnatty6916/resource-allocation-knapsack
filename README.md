@@ -18,8 +18,12 @@ resource-allocation-knapsack/
 │   ├── pseudocode.md           # Algorithm pseudocode (Selamawit)
 │   ├── flowchart.md            # System flowchart (Selamawit)
 │   └── complexity-analysis.md  # Time & space complexity analysis (Selamawit)
-├── README.md
-└── .gitignore
+├── interface/
+│   ├── index.html              # Interactive web dashboard
+│   ├── style.css               # Dashboard styles
+│   ├── script.js               # 0/1 Knapsack DP solver & UI logic
+│   └── README.md               # Web interface documentation
+└── README.md
 ```
 
 ## Team Contributions
@@ -82,3 +86,10 @@ Expected test output:
 ```text
 All tests passed successfully!
 ```
+
+## Web Interface (Live Demo)
+
+An interactive web dashboard implementing the same 0/1 Knapsack Dynamic Programming algorithm is available in `interface/`:
+
+- **Live Demo:** https://resource-allocation-knapsack-interf.vercel.app/
+- **Local Usage:** Open `interface/index.html` directly in any modern web browser.
